@@ -82,3 +82,10 @@ Assignments and driver hours live in SQLite and survive application restarts. St
 drivers and trucks only when their respective table is empty, so changed state is not overwritten.
 To reset the sample fleet, stop the app and delete the configured database file (and SQLite
 sidecar files if present).
+
+Concurrency tests line up service and HTTP calls with barriers. They verify that three scarce
+pairs produce only three active reservations, same-ID retries return one assignment, and mixed
+route/cancel/complete activity preserves active-resource uniqueness and exact completed-hour
+totals. Restart tests use the same database file and confirm assignments, driver hours, and manual
+fleet edits survive startup seeding. These tests establish single-process SQLite behavior; they do
+not claim multi-process throughput.
