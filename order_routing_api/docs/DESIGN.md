@@ -11,6 +11,18 @@ unroutable and order-ID conflicts are 409, missing resources are 404, SQLite loc
 503 with `Retry-After: 1`, and unexpected server errors are a generic 500 without traceback text.
 Successful route creation returns 201; an idempotent replay returns 200.
 
+| Assignment state | Allowed transition | Effect |
+| --- | --- | --- |
+| active | cancelled | Release driver and truck; keep history |
+| active | completed | Add estimated hours once; release driver and truck |
+| cancelled | cancelled | Idempotent no-op |
+| completed | completed | Idempotent no-op |
+| completed | cancelled | Rejected with 409 |
+| cancelled | completed | Rejected with 409 |
+
+U11: cancellation and completion are serialized transactions; U12: completed work increments the
+driver's daily hours exactly once; U14: assignment history remains queryable after cancellation.
+
 | Status | Meaning |
 | --- | --- |
 | 200 | Replay or successful read |

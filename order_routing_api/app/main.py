@@ -15,6 +15,7 @@ from app.domain.errors import (
 )
 from app.infra.seed import initialize_database
 from app.services.routing_service import RoutingService
+from app.services.assignment_service import AssignmentService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         initialize_database(app_settings)
         application.state.routing_service = RoutingService(app_settings)
+        application.state.assignment_service = AssignmentService(app_settings)
         yield
 
     application = FastAPI(title="Order Routing API", version="0.1.0", lifespan=lifespan)

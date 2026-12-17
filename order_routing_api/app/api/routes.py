@@ -3,9 +3,12 @@
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from app.api.schemas import (
-    DriverOut, OrderIn, RouteResponse, TruckOut, driver_out, route_response, truck_out,
+    AssignmentOut, DriverOut, OrderIn, RouteResponse, TruckOut, assignment_out,
+    driver_out, route_response, truck_out,
 )
 from app.domain.engine import RuleBreakdown
+from app.domain.models import AssignmentStatus
+from app.services.assignment_service import AssignmentService
 from app.services.routing_service import RoutingService
 
 router = APIRouter()
@@ -15,6 +18,12 @@ def _service(request: Request) -> RoutingService:
     """Fetch the application-scoped routing service."""
 
     return request.app.state.routing_service
+
+
+def _assignment_service(request: Request) -> AssignmentService:
+    """Fetch the application-scoped assignment service."""
+
+    return request.app.state.assignment_service
 
 
 def _breakdown(item: RuleBreakdown) -> dict[str, object]:
@@ -70,3 +79,34 @@ def list_trucks(request: Request, available: bool | None = Query(default=None)
 
     items = [truck_out(item) for item in _service(request).list_trucks(available)]
     return {"count": len(items), "items": items}
+
+
+@router.get("/assignments")
+def list_assignments(request: Request, status: AssignmentStatus | None = Query(default=None)
+                     ) -> dict[str, object]:
+    """List assignment history, optionally filtered by lifecycle state."""
+
+    items = [assignment_out(item) for item in
+             _assignment_service(request).list_assignments(status)]
+    return {"count": len(items), "items": items}
+
+
+@router.get("/assignments/{order_id}", response_model=AssignmentOut)
+def get_assignment(order_id: str, request: Request) -> AssignmentOut:
+    """Return the newest assignment record for an order ID."""
+
+    return assignment_out(_assignment_service(request).get_assignment(order_id))
+
+
+@router.delete("/assignments/{order_id}", response_model=AssignmentOut)
+def cancel_assignment(order_id: str, request: Request) -> AssignmentOut:
+    """Cancel an active assignment."""
+
+    return assignment_out(_assignment_service(request).cancel(order_id))
+
+
+@router.post("/assignments/{order_id}/complete", response_model=AssignmentOut)
+def complete_assignment(order_id: str, request: Request) -> AssignmentOut:
+    """Complete an active assignment and record its driving hours."""
+
+    return assignment_out(_assignment_service(request).complete(order_id))
