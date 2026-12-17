@@ -17,7 +17,18 @@ decimals before comparison. Explanations include all score tiers and fit ratios.
 
 # Idempotency
 
+The canonical JSON payload hash includes every order field, sorts keys, and converts numeric
+values to floats before SHA-256 hashing. A matching active or completed order ID replays its
+stored assignment; a changed payload conflicts. An unroutable request creates no history row,
+so the same ID can be evaluated again later. A cancelled assignment stops blocking that ID.
+
 # Concurrency
+
+Each route operation takes a SQLite `BEGIN IMMEDIATE` write lock before reading fleet state.
+SQLite serializes writers, so a later request sees reservations created by the earlier one.
+Partial unique indexes on active driver/truck use and active/completed order IDs provide a second
+integrity barrier. The configured busy timeout controls lock waiting; exhausted waits become a
+database-busy domain error for the API to report as 503.
 
 # Data quality
 
@@ -31,3 +42,8 @@ examples and test payloads only; runtime seeding uses drivers and trucks. The su
 will record the exact bad rows and fleet counts after verification.
 
 # Restart behaviour
+
+Assignments and driver hours live in SQLite and survive application restarts. Startup seeds
+drivers and trucks only when their respective table is empty, so changed state is not overwritten.
+To reset the sample fleet, stop the app and delete the configured database file (and SQLite
+sidecar files if present).

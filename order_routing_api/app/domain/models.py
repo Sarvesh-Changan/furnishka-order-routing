@@ -36,6 +36,14 @@ class Priority(StrEnum):
     STANDARD = "standard"
 
 
+class AssignmentStatus(StrEnum):
+    """Lifecycle state of a reservation."""
+
+    ACTIVE = "active"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
 @dataclass(frozen=True, slots=True)
 class Location:
     """Latitude and longitude in decimal degrees."""
@@ -96,3 +104,23 @@ class Order:
     temp_controlled: bool
     hazmat: bool
     priority: Priority
+
+
+@dataclass(frozen=True, slots=True)
+class Assignment:
+    """Persisted delivery reservation with its immutable order payload."""
+
+    id: int
+    order_id: str
+    status: AssignmentStatus
+    driver_id: str
+    truck_id: str
+    depot: Depot
+    order: Order
+    payload_hash: str
+    depot_to_pickup_km: float
+    pickup_to_drop_km: float
+    est_hours: float
+    reason: dict[str, object]
+    created_at: str
+    updated_at: str
