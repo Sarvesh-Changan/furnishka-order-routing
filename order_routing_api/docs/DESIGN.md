@@ -4,6 +4,23 @@
 - U3: A driver may reach exactly 9.0 estimated driving hours; GVW 7500 kg does not require HMV.
 - Trip hours = (depot-to-pickup km + pickup-to-drop km) / 40 km/h + 0.5 handling hours.
 - Haversine distance uses a spherical Earth radius of exactly 6371.0 km.
+- U10: API order JSON uses the same field names as `orders.csv`, including pickup/drop coordinates.
+
+HTTP errors use `{ "error": { "code", "message", "details" } }`. Request validation is 422,
+unroutable and order-ID conflicts are 409, missing resources are 404, SQLite lock timeouts are
+503 with `Retry-After: 1`, and unexpected server errors are a generic 500 without traceback text.
+Successful route creation returns 201; an idempotent replay returns 200.
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Replay or successful read |
+| 201 | New active assignment |
+| 404 | Unknown route or assignment |
+| 405 | Unsupported HTTP method |
+| 409 | Unroutable request, ID conflict, or invalid lifecycle transition |
+| 422 | Invalid request values |
+| 500 | Unexpected internal failure |
+| 503 | SQLite writer lock timeout |
 
 # Scoring rule
 

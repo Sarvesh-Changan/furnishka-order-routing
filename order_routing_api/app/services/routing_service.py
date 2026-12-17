@@ -120,6 +120,15 @@ class RoutingService:
             raise ConsistencyError("assignment references a missing fleet record")
         return AssignmentView(assignment, driver, truck)
 
+    def assignment_view(self, assignment: Assignment) -> AssignmentView:
+        """Return the current fleet records associated with an assignment."""
+
+        connection = connect(self.settings)
+        try:
+            return self._assignment_view(connection, assignment)
+        finally:
+            connection.close()
+
 
 def active_assignments(repository: AssignmentRepository) -> list[Assignment]:
     """Return active assignments; kept as a small typed helper for consumers."""
