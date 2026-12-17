@@ -38,6 +38,14 @@ class FleetItem:
     available: bool
 
 
+@dataclass(frozen=True, slots=True)
+class BatchRouteResult:
+    """Results for unique, valid batch entries and their processing order."""
+
+    processing_order: list[int]
+    outcomes: dict[int, RouteOutcome]
+
+
 class RoutingService:
     """Perform routing and fleet reads using short-lived SQLite connections."""
 
@@ -53,37 +61,64 @@ class RoutingService:
         try:
             try:
                 with transaction(connection):
-                    assignments = AssignmentRepository(connection)
-                    payload_hash = order_payload_hash(order)
-                    previous = assignments.get_blocking_by_order_id(order.order_id)
-                    if previous is not None:
-                        if previous.payload_hash != payload_hash:
-                            raise OrderIdConflictError(
-                                f"order_id {order.order_id} was already used with a different payload"
-                            )
-                        return RouteOutcome("replayed", previous, None)
-                    drivers = DriverRepository(connection).list_all()
-                    trucks = TruckRepository(connection).list_all()
-                    decision = evaluate(
-                        order, trucks, drivers,
-                        busy_truck_ids=assignments.busy_truck_ids(),
-                        busy_driver_ids=assignments.busy_driver_ids(),
-                    )
-                    if decision.chosen is None:
-                        return RouteOutcome("unroutable", None, decision)
-                    chosen = decision.chosen
-                    reason = {"summary": decision.reason_summary,
-                              "details": decision.reason_details or {}}
-                    assignment = assignments.insert(
-                        order, payload_hash, chosen.driver.driver_id, chosen.truck.truck_id,
-                        chosen.depot, chosen.depot_to_pickup_km, chosen.pickup_to_drop_km,
-                        chosen.estimated_hours, reason,
-                    )
-                    return RouteOutcome("created", assignment, decision)
+                    return self._route_in_transaction(connection, order)
             except sqlite3.IntegrityError as exc:
                 raise ConsistencyError("database uniqueness invariant rejected an assignment") from exc
         finally:
             connection.close()
+
+    def route_batch(self, indexed_orders: list[tuple[int, Order]]) -> BatchRouteResult:
+        """Route unique valid orders in priority order within one transaction."""
+
+        ordered = sorted(indexed_orders, key=lambda entry: (
+            0 if entry[1].priority.value == "express" else 1,
+            -(int(entry[1].hazmat) + int(entry[1].temp_controlled)),
+            -entry[1].weight_kg, entry[0],
+        ))
+        connection = connect(self.settings)
+        try:
+            try:
+                with transaction(connection):
+                    outcomes = {
+                        index: self._route_in_transaction(connection, order)
+                        for index, order in ordered
+                    }
+                    return BatchRouteResult([index for index, _ in ordered], outcomes)
+            except sqlite3.IntegrityError as exc:
+                raise ConsistencyError("database uniqueness invariant rejected a batch assignment") from exc
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _route_in_transaction(connection, order: Order) -> RouteOutcome:
+        """Shared single-order route logic; caller owns the surrounding transaction."""
+
+        assignments = AssignmentRepository(connection)
+        payload_hash = order_payload_hash(order)
+        previous = assignments.get_blocking_by_order_id(order.order_id)
+        if previous is not None:
+            if previous.payload_hash != payload_hash:
+                raise OrderIdConflictError(
+                    f"order_id {order.order_id} was already used with a different payload"
+                )
+            return RouteOutcome("replayed", previous, None)
+        drivers = DriverRepository(connection).list_all()
+        trucks = TruckRepository(connection).list_all()
+        decision = evaluate(
+            order, trucks, drivers,
+            busy_truck_ids=assignments.busy_truck_ids(),
+            busy_driver_ids=assignments.busy_driver_ids(),
+        )
+        if decision.chosen is None:
+            return RouteOutcome("unroutable", None, decision)
+        chosen = decision.chosen
+        reason = {"summary": decision.reason_summary, "details": decision.reason_details or {}}
+        assignment = assignments.insert(
+            order, payload_hash, chosen.driver.driver_id, chosen.truck.truck_id,
+            chosen.depot, chosen.depot_to_pickup_km, chosen.pickup_to_drop_km,
+            chosen.estimated_hours, reason,
+        )
+        return RouteOutcome("created", assignment, decision)
 
     def list_drivers(self, available: bool | None = None) -> list[FleetItem]:
         """List drivers and calculate active availability."""

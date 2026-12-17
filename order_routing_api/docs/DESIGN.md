@@ -23,6 +23,12 @@ Successful route creation returns 201; an idempotent replay returns 200.
 U11: cancellation and completion are serialized transactions; U12: completed work increments the
 driver's daily hours exactly once; U14: assignment history remains queryable after cancellation.
 
+Batch routing orders valid first occurrences by express priority, then hazmat/temperature flags,
+then descending weight, then input position. Scarce certified drivers and specialist trucks get
+first choice, while express requests get priority. The response stays in input order. All valid
+first occurrences share one `BEGIN IMMEDIATE` transaction, and each outcome is independent, so an
+unroutable order does not undo successful siblings. A database failure still rolls back the batch.
+
 | Status | Meaning |
 | --- | --- |
 | 200 | Replay or successful read |
