@@ -10,7 +10,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.domain.models import Depot, Priority, TruckStatus  # noqa: E402
-from app.infra.csv_loader import DataFileError, LoadResult, load_drivers, load_orders, load_trucks  # noqa: E402
+from app.infra.csv_loader import (  # noqa: E402
+    DataFileError, LoadResult, load_drivers, load_orders, load_trucks,
+)
 
 
 def _show_result(filename: str, result: LoadResult[object]) -> None:

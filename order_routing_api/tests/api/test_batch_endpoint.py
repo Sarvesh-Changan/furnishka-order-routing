@@ -61,8 +61,6 @@ def test_batch_database_failure_is_atomic(client: TestClient, monkeypatch) -> No
 
     import sqlite3
 
-    from app.services.routing_service import RoutingService
-
     settings = client.app.state.settings
     original = AssignmentRepository.insert
     calls = 0

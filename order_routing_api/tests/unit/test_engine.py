@@ -3,7 +3,9 @@
 from dataclasses import replace
 
 from app.domain.engine import evaluate
-from app.domain.models import Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus
+from app.domain.models import (
+    Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus,
+)
 from app.domain.rules import RuleCode
 
 
@@ -30,7 +32,10 @@ def test_valid_pair_busy_and_input_order_are_deterministic() -> None:
     assert decision.chosen is not None
     assert decision.chosen.truck.truck_id == "T1"
     assert decision.chosen.driver.driver_id == "D1"
-    assert evaluate(order, list(reversed(trucks)), list(reversed(drivers))).chosen == decision.chosen
+    shuffled = evaluate(
+        order, list(reversed(trucks)), list(reversed(drivers))
+    )
+    assert shuffled.chosen == decision.chosen
     assert evaluate(order, trucks, drivers, busy_truck_ids={"T1", "T2"}).chosen is None
     assert trucks == [second_truck, truck]
     assert drivers == [second_driver, driver]

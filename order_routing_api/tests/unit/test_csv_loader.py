@@ -1,6 +1,5 @@
 """CSV parsing and row quarantine behavior."""
 
-import csv
 from pathlib import Path
 
 import pytest
@@ -9,8 +8,12 @@ from app.infra.csv_loader import DataFileError, load_drivers, load_orders, load_
 
 
 DATA = Path(__file__).resolve().parents[2] / "data"
-DRIVER_HEADER = "driver_id,name,licence_class,hazmat_certified,depot,hours_driven_today,on_duty,rating"
-TRUCK_HEADER = "truck_id,type,capacity_kg,capacity_m3,gvw_kg,refrigerated,hazmat_approved,depot,status"
+DRIVER_HEADER = (
+    "driver_id,name,licence_class,hazmat_certified,depot,hours_driven_today,on_duty,rating"
+)
+TRUCK_HEADER = (
+    "truck_id,type,capacity_kg,capacity_m3,gvw_kg,refrigerated,hazmat_approved,depot,status"
+)
 ORDER_HEADER = ("order_id,customer,pickup_lat,pickup_lon,drop_lat,drop_lon,weight_kg,volume_m3,"
                 "temp_controlled,hazmat,priority")
 
@@ -161,7 +164,11 @@ def test_duplicate_ids_identical_and_conflicting(tmp_path: Path) -> None:
     conflicting = load_drivers(write_csv(tmp_path, "conflict.csv", DRIVER_HEADER,
                                         [good, good.replace(",4", ",3")]))
     assert not conflicting.records
-    assert {issue.line for issue in conflicting.errors if issue.code == "DUPLICATE_ID_CONFLICT"} == {2, 3}
+    conflict_lines = {
+        issue.line for issue in conflicting.errors
+        if issue.code == "DUPLICATE_ID_CONFLICT"
+    }
+    assert conflict_lines == {2, 3}
 
 
 def test_multiple_field_issues_are_collected(tmp_path: Path) -> None:

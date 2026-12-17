@@ -5,7 +5,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 from app.domain.models import (
-    Assignment, AssignmentStatus, Depot, Driver, LicenceClass, Order, Priority,
+    Assignment, AssignmentStatus, Depot, Driver, LicenceClass, Order,
     Truck, TruckStatus,
 )
 from app.domain.serialization import order_from_dict, order_to_dict

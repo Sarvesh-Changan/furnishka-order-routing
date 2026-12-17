@@ -1,0 +1,13 @@
+{
+  "order_id": "DEMO-HEAVY-001",
+  "customer": "Example customer",
+  "pickup_lat": 28.6139,
+  "pickup_lon": 77.209,
+  "drop_lat": 28.7,
+  "drop_lon": 77.3,
+  "weight_kg": 999999,
+  "volume_m3": 1,
+  "temp_controlled": false,
+  "hazmat": false,
+  "priority": "standard"
+}

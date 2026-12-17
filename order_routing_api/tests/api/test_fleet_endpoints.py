@@ -17,8 +17,10 @@ def test_fleet_lists_and_availability_filter(client: TestClient) -> None:
     assert selected.status_code == 201
     driver_id = selected.json()["driver"]["driver_id"]
     truck_id = selected.json()["truck"]["truck_id"]
-    assert all(not item["available"] for item in client.get("/drivers?available=false").json()["items"])
-    assert all(not item["available"] for item in client.get("/trucks?available=false").json()["items"])
+    drivers = client.get("/drivers?available=false").json()["items"]
+    trucks = client.get("/trucks?available=false").json()["items"]
+    assert all(not item["available"] for item in drivers)
+    assert all(not item["available"] for item in trucks)
     assert not any(item["driver_id"] == driver_id
                    for item in client.get("/drivers?available=true").json()["items"])
     assert not any(item["truck_id"] == truck_id

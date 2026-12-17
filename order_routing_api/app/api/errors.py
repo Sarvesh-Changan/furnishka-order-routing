@@ -29,9 +29,14 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     details = []
     for issue in exc.errors():
         location = [str(part) for part in issue.get("loc", ()) if part != "body"]
-        details.append({"field": ".".join(location), "issue": str(issue.get("msg", "invalid value"))})
+        details.append({
+            "field": ".".join(location),
+            "issue": str(issue.get("msg", "invalid value")),
+        })
     return JSONResponse(status_code=422,
-                        content=error_body("VALIDATION_ERROR", "Request validation failed.", details))
+                        content=error_body(
+                            "VALIDATION_ERROR", "Request validation failed.", details
+                        ))
 
 
 async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:

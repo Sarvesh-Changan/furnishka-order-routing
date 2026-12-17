@@ -3,7 +3,9 @@
 from pathlib import Path
 
 from app.config import Settings
-from app.domain.models import Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus
+from app.domain.models import (
+    Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus,
+)
 from app.infra.db import connect, init_schema
 from app.infra.repositories import DriverRepository, TruckRepository
 from app.services.routing_service import RoutingService

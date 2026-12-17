@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Generic, Literal, TypeVar
 
-from app.domain.models import Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus
+from app.domain.models import (
+    Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -138,8 +140,10 @@ def _parse_file(path: str | Path, kind: str) -> LoadResult[object]:
 
                 def missing_value(field: str) -> bool:
                     if field not in cells or cells[field] == "":
-                        row_issues.append(RowIssue(filename, line, record_id, "error", "MISSING_VALUE",
-                                                   field, "required value is missing"))
+                        row_issues.append(RowIssue(
+                            filename, line, record_id, "error", "MISSING_VALUE", field,
+                            "required value is missing"
+                        ))
                         return True
                     return False
 
@@ -152,15 +156,21 @@ def _parse_file(path: str | Path, kind: str) -> LoadResult[object]:
                     except (TypeError, ValueError):
                         value = math.nan
                     if not math.isfinite(value):
-                        row_issues.append(RowIssue(filename, line, record_id, "error", "INVALID_NUMBER",
-                                                   field, "must be a finite number"))
+                        row_issues.append(RowIssue(
+                            filename, line, record_id, "error", "INVALID_NUMBER", field,
+                            "must be a finite number"
+                        ))
                         return None
                     if positive and value <= 0:
-                        row_issues.append(RowIssue(filename, line, record_id, "error", "OUT_OF_RANGE",
-                                                   field, "must be > 0"))
+                        row_issues.append(RowIssue(
+                            filename, line, record_id, "error", "OUT_OF_RANGE", field,
+                            "must be > 0"
+                        ))
                     if bounds is not None and not bounds[0] <= value <= bounds[1]:
-                        row_issues.append(RowIssue(filename, line, record_id, "error", "OUT_OF_RANGE",
-                                                   field, f"must be in [{bounds[0]}, {bounds[1]}]"))
+                        row_issues.append(RowIssue(
+                            filename, line, record_id, "error", "OUT_OF_RANGE", field,
+                            f"must be in [{bounds[0]}, {bounds[1]}]"
+                        ))
                     return value
 
                 def boolean(field: str) -> bool | None:
@@ -168,8 +178,10 @@ def _parse_file(path: str | Path, kind: str) -> LoadResult[object]:
                         return None
                     value = cells[field].casefold()
                     if value not in ("true", "false"):
-                        row_issues.append(RowIssue(filename, line, record_id, "error", "INVALID_BOOLEAN",
-                                                   field, 'must be "true" or "false"'))
+                        row_issues.append(RowIssue(
+                            filename, line, record_id, "error", "INVALID_BOOLEAN", field,
+                            'must be "true" or "false"'
+                        ))
                         return None
                     return value == "true"
 
@@ -205,7 +217,8 @@ def _parse_file(path: str | Path, kind: str) -> LoadResult[object]:
                             "gvw_kg": number("gvw_kg", positive=True),
                             "refrigerated": boolean("refrigerated"),
                             "hazmat_approved": boolean("hazmat_approved"),
-                            "depot": choice("depot", Depot), "status": choice("status", TruckStatus),
+                            "depot": choice("depot", Depot),
+                            "status": choice("status", TruckStatus),
                         }
                         record = Truck(**values)
                     else:

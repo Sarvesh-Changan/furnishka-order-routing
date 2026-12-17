@@ -63,7 +63,9 @@ class RoutingService:
                 with transaction(connection):
                     return self._route_in_transaction(connection, order)
             except sqlite3.IntegrityError as exc:
-                raise ConsistencyError("database uniqueness invariant rejected an assignment") from exc
+                raise ConsistencyError(
+                    "database uniqueness invariant rejected an assignment"
+                ) from exc
         finally:
             connection.close()
 
@@ -85,7 +87,9 @@ class RoutingService:
                     }
                     return BatchRouteResult([index for index, _ in ordered], outcomes)
             except sqlite3.IntegrityError as exc:
-                raise ConsistencyError("database uniqueness invariant rejected a batch assignment") from exc
+                raise ConsistencyError(
+                    "database uniqueness invariant rejected a batch assignment"
+                ) from exc
         finally:
             connection.close()
 

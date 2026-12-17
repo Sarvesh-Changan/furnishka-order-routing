@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 
-from app.domain.models import Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus
+from app.domain.models import (
+    Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus,
+)
 from app.domain.scoring import candidate_score, explain
 from app.domain.engine import Candidate
 

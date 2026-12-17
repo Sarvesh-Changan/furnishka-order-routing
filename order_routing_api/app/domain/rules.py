@@ -4,7 +4,9 @@ from enum import StrEnum
 from typing import AbstractSet
 
 from app.domain.geo import haversine_km
-from app.domain.models import DEPOT_LOCATIONS, Driver, LicenceClass, Location, Order, Truck, TruckStatus
+from app.domain.models import (
+    DEPOT_LOCATIONS, Driver, LicenceClass, Location, Order, Truck, TruckStatus,
+)
 
 MAX_DRIVING_HOURS = 9.0
 AVG_SPEED_KMH = 40.0
@@ -83,19 +85,25 @@ def check_a2(truck: Truck, order: Order) -> list[RuleCode]:
 def check_a3(truck: Truck, order: Order) -> list[RuleCode]:
     """Check refrigeration requirements."""
 
-    return [RuleCode.REFRIGERATION_REQUIRED] if order.temp_controlled and not truck.refrigerated else []
+    if order.temp_controlled and not truck.refrigerated:
+        return [RuleCode.REFRIGERATION_REQUIRED]
+    return []
 
 
 def check_truck_a4(truck: Truck, order: Order) -> list[RuleCode]:
     """Check truck hazmat approval."""
 
-    return [RuleCode.TRUCK_NOT_HAZMAT_APPROVED] if order.hazmat and not truck.hazmat_approved else []
+    if order.hazmat and not truck.hazmat_approved:
+        return [RuleCode.TRUCK_NOT_HAZMAT_APPROVED]
+    return []
 
 
 def check_driver_a4(driver: Driver, order: Order) -> list[RuleCode]:
     """Check driver hazmat certification."""
 
-    return [RuleCode.DRIVER_NOT_HAZMAT_CERTIFIED] if order.hazmat and not driver.hazmat_certified else []
+    if order.hazmat and not driver.hazmat_certified:
+        return [RuleCode.DRIVER_NOT_HAZMAT_CERTIFIED]
+    return []
 
 
 def check_a8(depot_lat: float, depot_lon: float, order: Order) -> list[RuleCode]:

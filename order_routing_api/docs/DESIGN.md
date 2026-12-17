@@ -1,10 +1,24 @@
 # Assumptions
 
-- U2: A delivery uses a depot only when the pickup is within 100 km of it.
-- U3: A driver may reach exactly 9.0 estimated driving hours; GVW 7500 kg does not require HMV.
-- Trip hours = (depot-to-pickup km + pickup-to-drop km) / 40 km/h + 0.5 handling hours.
-- Haversine distance uses a spherical Earth radius of exactly 6371.0 km.
-- U10: API order JSON uses the same field names as `orders.csv`, including pickup/drop coordinates.
+| ID | Decision |
+| --- | --- |
+| U1 | Drivers and trucks are treated as returned to their home depot after delivery; relocation is not modeled. The trip estimate excludes a return leg. |
+| U2 | A delivery's depot must be within 100 km of pickup. |
+| U3 | Exactly 9.0 estimated hours is allowed; HMV is required only above 7,500 kg GVW. |
+| U4 | Trip hours are `(depot-to-pickup + pickup-to-drop) / 40 + 0.5`; haversine uses a 6,371 km Earth radius. |
+| U5 | Driver hours never reset automatically; a completed assignment adds its estimate once. |
+| U6 | Cancellation frees the driver and truck without adding hours. |
+| U7 | `orders.csv` is for audit and sample requests; runtime seeding loads drivers and trucks only. |
+| U8 | Each fleet table is seeded only when that table is empty. |
+| U9 | Invalid CSV rows are quarantined; identical duplicate IDs keep the first row and conflicting groups are quarantined. |
+| U10 | API order JSON fields mirror the `orders.csv` names, including pickup/drop coordinates. |
+| U11 | Cancellation and completion run as serialized SQLite transactions. |
+| U12 | Completion adds estimated hours to the driver's accumulated hours exactly once. |
+| U13 | Unroutable attempts are not stored, so the same ID may be retried later. |
+| U14 | Assignment history remains queryable after cancellation or completion. |
+
+The return-to-depot assumption affects the next dispatch location only. The specified trip-hours
+formula remains depot-to-pickup plus pickup-to-drop and does not include return distance.
 
 HTTP errors use `{ "error": { "code", "message", "details" } }`. Request validation is 422,
 unroutable and order-ID conflicts are 409, missing resources are 404, SQLite lock timeouts are
@@ -73,8 +87,11 @@ physical source line. Identical duplicate IDs keep the first copy and warn on la
 Conflicting or otherwise invalid duplicates quarantine every row in that ID group because
 choosing one would silently discard data. The loader does not decide whether an order is
 routable; the routing engine applies fleet and distance rules later. `orders.csv` supplies audit
-examples and test payloads only; runtime seeding uses drivers and trucks. The supplied data audit
-will record the exact bad rows and fleet counts after verification.
+examples and test payloads only; runtime seeding uses drivers and trucks. The verified sample
+contains 30 drivers (30 loaded), 32 trucks (32 loaded), and 30 orders (27 loaded, 3 quarantined).
+The two O0001 rows on physical lines 2 and 31 conflict and are both quarantined. O0028 on line 29
+has zero weight and volume, so it is quarantined for both OUT_OF_RANGE issues. All supplied driver
+and truck rows pass. No other data-quality trap was found by the audit.
 
 # Restart behaviour
 

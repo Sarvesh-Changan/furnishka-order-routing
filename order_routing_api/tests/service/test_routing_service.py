@@ -1,6 +1,5 @@
 """Atomic assignment creation, replay, and fleet availability tests."""
 
-from dataclasses import replace
 from pathlib import Path
 
 import pytest

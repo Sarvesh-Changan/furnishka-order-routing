@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import TypeAdapter, ValidationError
 
 from app.api.schemas import (
-    AssignmentOut, DriverOut, OrderIn, RouteResponse, TruckOut, assignment_out,
+    AssignmentOut, OrderIn, RouteResponse, assignment_out,
     driver_out, route_response, truck_out,
 )
 from app.domain.engine import RuleBreakdown
@@ -119,7 +119,9 @@ def route_batch(payload: dict[str, Any], request: Request) -> dict[str, object]:
                     "index": index, "order_id": order_id, "outcome": "conflict",
                     "assignment": None,
                     "error": {"code": "ORDER_ID_CONFLICT",
-                              "message": f"order_id {order_id} has conflicting payloads in this batch.",
+                              "message": (
+                                  f"order_id {order_id} has conflicting payloads in this batch."
+                              ),
                               "details": {"duplicate_of_index": first_index}},
                     "duplicate_of_index": first_index, "payload_hash": payload_hash,
                 }

@@ -134,7 +134,10 @@ def _rule_message(rule: RuleCode, order: Order, trucks: Sequence[Truck],
         return f"Order weight {order.weight_kg:g} kg exceeds largest truck capacity {largest:g} kg."
     if rule == RuleCode.VOLUME_CAPACITY:
         largest = max((truck.capacity_m3 for truck in trucks), default=0.0)
-        return f"Order volume {order.volume_m3:g} m3 exceeds a candidate truck's capacity; largest is {largest:g} m3."
+        return (
+            f"Order volume {order.volume_m3:g} m3 exceeds a candidate truck's capacity; "
+            f"largest is {largest:g} m3."
+        )
     if rule == RuleCode.PICKUP_TOO_FAR:
         distance = min((haversine_km(DEPOT_LOCATIONS[d], order.pickup) for d in Depot), default=0.0)
         return f"Nearest depot is {distance:.1f} km from pickup; the limit is 100 km."
@@ -186,7 +189,11 @@ def evaluate(order: Order, trucks: Sequence[Truck], drivers: Sequence[Driver], *
     candidates: list[Candidate] = []
     for truck in eligible_trucks:
         for driver in eligible_drivers:
-            failures = check_a5(truck, driver) + check_a6(truck, driver) + check_a7(truck, driver, order)
+            failures = (
+                check_a5(truck, driver)
+                + check_a6(truck, driver)
+                + check_a7(truck, driver, order)
+            )
             pair_failures.append((truck, driver, failures))
             if failures:
                 continue

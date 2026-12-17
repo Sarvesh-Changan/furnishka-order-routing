@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 
-from app.domain.models import Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus
+from app.domain.models import (
+    Depot, Driver, LicenceClass, Location, Order, Priority, Truck, TruckStatus,
+)
 from app.domain.rules import (
     RuleCode, check_a2, check_a3, check_a5, check_a6, check_a7, check_driver_a1,
     check_driver_a4, check_entity_a8, check_truck_a1, check_truck_a4,

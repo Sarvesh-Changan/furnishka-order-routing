@@ -4,7 +4,9 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from app.domain.models import DEPOT_LOCATIONS, Depot, Driver, LicenceClass, Location, Priority, TruckStatus
+from app.domain.models import (
+    DEPOT_LOCATIONS, Depot, Driver, LicenceClass, Location, Priority, TruckStatus,
+)
 
 
 def test_enum_values_match_csv() -> None:

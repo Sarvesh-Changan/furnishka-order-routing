@@ -21,7 +21,9 @@ def wasted_capabilities(truck: Truck, driver: Driver, order: Order) -> list[str]
     return wasted
 
 
-def candidate_score(truck: Truck, driver: Driver, order: Order, trip_hours: float) -> tuple[Any, ...]:
+def candidate_score(
+    truck: Truck, driver: Driver, order: Order, trip_hours: float
+) -> tuple[Any, ...]:
     """Return the score tuple, where a lower value is preferred."""
 
     waste_points = len(wasted_capabilities(truck, driver, order))

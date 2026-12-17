@@ -2,7 +2,7 @@
 
 from app.config import Settings
 from app.domain.errors import AssignmentNotFoundError, InvalidStateTransitionError
-from app.domain.models import Assignment, AssignmentStatus
+from app.domain.models import AssignmentStatus
 from app.infra.db import connect, transaction
 from app.infra.repositories import AssignmentRepository, DriverRepository
 from app.services.routing_service import AssignmentView, RoutingService

@@ -1,14 +1,13 @@
 """Assignment service lifecycle and driver-hour tests."""
 
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from app.domain.errors import AssignmentNotFoundError, InvalidStateTransitionError
-from app.domain.models import AssignmentStatus, Depot, Driver, LicenceClass, Location, Truck, TruckStatus
-from app.infra.db import connect
-from app.infra.repositories import DriverRepository
+from app.domain.models import (
+    AssignmentStatus, Depot, Driver, LicenceClass, Location, Truck, TruckStatus,
+)
 from app.services.assignment_service import AssignmentService
 from tests.helpers import build_service, make_order
 
