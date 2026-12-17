@@ -11,3 +11,6 @@ dist/
 build/
 .coverage
 test-temp/
+temp/
+*.db-wal
+*.db-shm
