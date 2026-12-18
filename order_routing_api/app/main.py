@@ -46,6 +46,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Report that the service is running."""
         return {"status": "ok"}
 
+    @application.get("/")
+    async def root() -> dict[str, str]:
+        """Provide entry points for the API and its interactive documentation."""
+        return {"name": "Order Routing API", "docs": "/docs", "health": "/health"}
+
     return application
 
 
